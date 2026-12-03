@@ -1,0 +1,68 @@
+{
+    "name": "medcare/crm-php8",
+    "description": "MedCare CRM rebuilt on plain PHP 8 (PDO + PSR-4, no framework) - migration target for the PHP 5.6 -> 8.x Capstone",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5 || ^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "MedCare\\": "src/"
+        },
+        "files": [
+            "src/Support/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MedCare\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": "@prepare",
+        "post-update-cmd": "@prepare",
+        "prepare": "@php bin/medcare.php prepare",
+        "db:check": "@php bin/medcare.php db:check",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S 127.0.0.1:8083 -t public public/index.php"
+        ],
+        "lint": "@php bin/medcare.php lint",
+        "analyse": "phpstan analyse src --level=6 --memory-limit=512M",
+        "test": "phpunit --bootstrap tests/bootstrap.php tests",
+        "test:unit": "phpunit --bootstrap tests/bootstrap.php tests/Unit",
+        "check": [
+            "@composer validate --strict",
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "scripts-descriptions": {
+        "prepare": "Create the storage/logs directory",
+        "db:check": "Test the app DB connection from .env (DB_NAME_MIGRATED, else DB_NAME)",
+        "serve": "Run the app on http://127.0.0.1:8083 with PHP's built-in server",
+        "lint": "php -l every PHP file in src, public, templates, tests and bin",
+        "analyse": "PHPStan (level 6) over src/",
+        "test": "Run all PHPUnit suites (Integration tests skip if the DB is unreachable)",
+        "test:unit": "Run only the Unit suite (no DB needed)",
+        "check": "validate --strict + lint + analyse + test"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "sort-packages": true
+    }
+}
